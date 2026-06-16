@@ -24,3 +24,6 @@ curl localhost:8080/create-player --include --header "Content-Type: application/
 curl localhost:8080/create-player-contract --include --header "Content-Type: application/json" -d @test/new_player_contract_create.json --request "POST"
 
 curl localhost:8080/login --include --header "Content-Type: application/json" -d @test/login_test.json --request "POST"
+
+curl localhost:8080/player-stats --include --header "Content-Type: application/json" -d @test/new_player_stats_test_create.json --request "POST"
+

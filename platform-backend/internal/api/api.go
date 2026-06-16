@@ -10,10 +10,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/mjl776/sports-management-platform/internal/employees"
 	"github.com/mjl776/sports-management-platform/internal/leagues"
+	"github.com/mjl776/sports-management-platform/internal/player-contracts"
+	"github.com/mjl776/sports-management-platform/internal/player-stats"
+	"github.com/mjl776/sports-management-platform/internal/players"
 	"github.com/mjl776/sports-management-platform/internal/teams"
 	"github.com/mjl776/sports-management-platform/internal/users"
-	"github.com/mjl776/sports-management-platform/internal/players"
-	"github.com/mjl776/sports-management-platform/internal/player-contracts"
 )
 
 type APIServer struct {
@@ -24,6 +25,7 @@ type APIServer struct {
 	usersService *users.UserService
 	playersService *players.PlayerService
 	playerContractService *playerContracts.PlayerContractService
+	playerStatsService *playerStats.PlayerStatsService
 }
 
 type CreateTeamReqObject struct {
@@ -61,6 +63,17 @@ type CreatePlayerContractObject struct {
 	Salary float64 `json:"salary"`
 }
 
+type CreatePlayerStatsObject struct {
+	PlayerID string `json:"player_id"`
+	LeagueID string `json:"league_id"`
+	TeamID string `json:"team_id"`
+	Season string `json:"season"`
+	Sport string `json:"sport"`
+    Stats     json.RawMessage `json:"stats"`
+    CreatedAt time.Time       `json:"created_at"`
+    UpdatedAt time.Time       `json:"updated_at"`
+}
+
 type LoginReqObject struct {
 	Email string `json:"email"`
 	Password string `json:"password"`
@@ -79,6 +92,7 @@ func NewAPIServer(listenAddr string,
 		usersService *users.UserService,
 		playersService *players.PlayerService,
 		playerContractService *playerContracts.PlayerContractService,
+		playerStatsService *playerStats.PlayerStatsService,
 	) *APIServer {
 	return &APIServer{
 		listenAddr:     listenAddr,
@@ -88,6 +102,7 @@ func NewAPIServer(listenAddr string,
 		usersService: usersService,
 		playersService: playersService,
 		playerContractService: playerContractService,
+		playerStatsService: playerStatsService,
 	}
 }
 
@@ -110,6 +125,7 @@ func (s *APIServer) Run() {
 	router.POST("/create-player", s.handleCreatePlayer)
 	router.POST("/create-player-contract", s.handleCreatePlayerContract)
 	router.POST("/login", s.handleLogin)
+	router.POST("/player-stats", s.handleCreatePlayerStats)
 	log.Println("JSON API server running on port: ", s.listenAddr)
 	err := http.ListenAndServe(s.listenAddr, router)
 
@@ -244,6 +260,28 @@ func (s *APIServer) handleCreatePlayerContract(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to create player contract."})
 		return
 	}
-
 	c.IndentedJSON(http.StatusOK, playerContract);
+}
+
+func (s *APIServer) handleCreatePlayerStats(c *gin.Context) {
+	var req CreatePlayerStatsObject
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if len(req.Stats) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Stats field cannot be empty"})
+		return
+	}
+
+	playerStat := playerStats.NewPlayerStats(req.PlayerID, req.LeagueID, req.TeamID, req.Season, playerStats.SportType(req.Sport), req.Stats)
+	err := s.playerStatsService.CreatePlayerStats(playerStat)
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Player stats created successfully"})
 }

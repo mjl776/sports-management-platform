@@ -15,6 +15,7 @@ import (
 	"github.com/mjl776/sports-management-platform/internal/users"
     "github.com/mjl776/sports-management-platform/internal/players"
     "github.com/mjl776/sports-management-platform/internal/player-contracts"
+    "github.com/mjl776/sports-management-platform/internal/player-stats"
 )
 
 func main() {
@@ -57,6 +58,7 @@ func main() {
 	teamsEmployeeService := employees.NewTeamEmployeesService(db)
     playersService := players.NewPlayerService(db)
     playerContractService := playerContracts.NewPlayerContractService(db)
+    playerStatsService := playerStats.NewPlayerStatsService(db)
 
     // Create the leagues table
     if err := leaguesService.CreateLeaguesTable(); err != nil {
@@ -86,6 +88,10 @@ func main() {
         log.Fatalf("Failed to create player contracts table: %v", err)
     }
 
+    if err := playerStatsService.CreatePlayerStatsTable(db); err != nil {
+        log.Fatalf("Failed to create player stats table: %v", err)
+    }
+
     server := api.NewAPIServer(":8080",
                 leaguesService,
                 teamsService,
@@ -93,6 +99,7 @@ func main() {
                 usersService,
                 playersService,
                 playerContractService,
+                playerStatsService,
             );
     server.Run();
 
