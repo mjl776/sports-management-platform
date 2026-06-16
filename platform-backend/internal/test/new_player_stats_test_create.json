@@ -1,0 +1,20 @@
+{
+    "player_id": "01KSTCPY9FG6V6RHKPBRN03GZQ",
+    "league_id": "01JFM8XKZV7H9P2Q3R4S5T6W7X",
+    "team_id": "01KSNJRAEXJF7W2VKNZCA3H02N",
+    "season": "2024-25",
+    "sport": "basketball",
+    "stats": {
+        "games_played": 82,
+        "games_started": 82,
+        "minutes_played": 35.6,
+        "points_per_game": 26.4,
+        "rebounds_per_game": 3.6,
+        "assists_per_game": 7.5,
+        "steals_per_game": 0.9,
+        "blocks_per_game": 0.2,
+        "field_goal_pct": 0.479,
+        "three_point_pct": 0.401,
+        "free_throw_pct": 0.877
+    }
+}
